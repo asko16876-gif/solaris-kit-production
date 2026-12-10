@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% comment %}
+Shared "are you sure?" page for every DeleteView of every app.
+Set ``template_name = "confirm_delete.html"`` in the view. Optional context:
+  * object_title  - text shown instead of str(object)
+  * cancel_url    - where "Отмена" leads (default: previous page)
+  * warning_text  - extra explanation under the question
+{% endcomment %}
+
+{% block title %}Подтверждение удаления{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h5 text-danger mb-3">Подтвердите удаление</h1>
+        <p class="mb-2">Вы действительно хотите удалить «{{ object_title|default:object }}»?</p>
+        {% if warning_text %}<p class="text-muted small">{{ warning_text }}</p>{% endif %}
+        <p class="text-muted small">Это действие нельзя отменить.</p>
+        <form method="post" class="d-flex gap-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Да, удалить</button>
+          {% if cancel_url %}
+          <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Отмена</a>
+          {% else %}
+          <a class="btn btn-outline-secondary" href="javascript:history.back()">Отмена</a>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

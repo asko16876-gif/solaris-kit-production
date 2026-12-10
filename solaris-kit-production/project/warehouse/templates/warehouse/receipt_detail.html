@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load solaris_tags %}
+
+{% block title %}Поступление от {{ receipt.received_at|date:"d.m.Y" }}{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1 class="h3">Поступление от {{ receipt.received_at|date:"d.m.Y" }}</h1>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Сырьё</dt>
+      <dd class="col-sm-8"><a href="{{ receipt.material.get_absolute_url }}">{{ receipt.material.name }}</a></dd>
+      <dt class="col-sm-4">Поставщик</dt>
+      <dd class="col-sm-8"><a href="{{ receipt.supplier.get_absolute_url }}">{{ receipt.supplier.name }}</a></dd>
+      <dt class="col-sm-4">Количество</dt>
+      <dd class="col-sm-8">{{ receipt.quantity|qty }} {{ receipt.material.get_unit_display }}</dd>
+      <dt class="col-sm-4">Цена за единицу</dt>
+      <dd class="col-sm-8">{{ receipt.price_per_unit|usd:4 }} (≈ {{ receipt.price_per_unit_uzs|money }})</dd>
+      <dt class="col-sm-4">Курс на день поступления</dt>
+      <dd class="col-sm-8">{{ receipt.exchange_rate|qty }} сум за 1 USD</dd>
+      <dt class="col-sm-4">Итого</dt>
+      <dd class="col-sm-8">{{ receipt.total_usd|usd }} = {{ receipt.total_uzs|money }}</dd>
+      <dt class="col-sm-4">Срок годности до</dt>
+      <dd class="col-sm-8">
+        {{ receipt.expiry_date|date:"d.m.Y"|default:"не указан" }}
+        {% if receipt.days_until_expiry is not None and receipt.days_until_expiry >= 0 and receipt.days_until_expiry <= 30 %}
+        <span class="badge text-bg-warning">Истекает через {{ receipt.days_until_expiry }} дн.</span>
+        {% elif receipt.days_until_expiry is not None and receipt.days_until_expiry < 0 %}
+        <span class="badge text-bg-danger">Срок истёк</span>
+        {% endif %}
+      </dd>
+      <dt class="col-sm-4">Принял</dt>
+      <dd class="col-sm-8">{{ receipt.received_by.get_full_name|default:receipt.received_by.get_username }}</dd>
+    </dl>
+  </div>
+</div>
+<p class="text-muted small">Поступление нельзя изменить или удалить: остаток склада уже учтён. Ошибку исправляют новым поступлением.</p>
+<a href="{% url 'warehouse:receipt_list' %}">← К списку поступлений</a>
+{% endblock %}

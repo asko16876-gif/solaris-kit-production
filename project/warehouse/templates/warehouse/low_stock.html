@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load solaris_tags %}
+
+{% block title %}Заканчивается{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1 class="h3">Заканчивается</h1>
+  <span class="text-muted">Сырьё, остаток которого меньше минимального</span>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr>
+        <th>Название</th><th>Поставщик</th><th class="text-num">Остаток</th>
+        <th class="text-num">Минимум</th><th class="text-num">Не хватает до минимума</th><th></th>
+      </tr></thead>
+      <tbody>
+        {% for material in materials %}
+        <tr class="table-danger row-low-stock">
+          <td><a href="{{ material.get_absolute_url }}">{{ material.name }}</a></td>
+          <td>{{ material.supplier.name }}</td>
+          <td class="text-num">{{ material.quantity_in_stock|qty }} {{ material.get_unit_display }}</td>
+          <td class="text-num">{{ material.min_quantity|qty }} {{ material.get_unit_display }}</td>
+          <td class="text-num">{{ material.shortfall|qty }} {{ material.get_unit_display }}</td>
+          <td class="text-end">
+            {% if can_manage_warehouse %}
+            <a class="btn btn-sm btn-primary" href="{% url 'warehouse:receipt_create' %}?material={{ material.pk }}">Пополнить</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-success py-4">Всё в порядке: сырья ниже минимума нет.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "includes/pagination.html" %}
+{% endblock %}

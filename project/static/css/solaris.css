@@ -1,0 +1,110 @@
+/* Solaris shared styles (owner: Architect). App-specific styles go to <app>/static/<app>/. */
+
+:root {
+  --solaris-ink: #1f2430;
+  --solaris-sun: #f5a524;
+  --solaris-sun-dark: #c9821a;
+  --solaris-paper: #f6f4ef;
+  --bs-primary: #c9821a;
+  --bs-primary-rgb: 201, 130, 26;
+  --bs-link-color: #a86a12;
+  --bs-link-hover-color: #7d4e0d;
+}
+
+.solaris-body {
+  background: var(--solaris-paper);
+  color: var(--solaris-ink);
+}
+
+.solaris-navbar {
+  background: var(--solaris-ink);
+  border-bottom: 3px solid var(--solaris-sun);
+}
+
+.solaris-brand {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--solaris-sun) !important;
+}
+
+.solaris-role-badge {
+  background: rgba(245, 165, 36, 0.18);
+  color: var(--solaris-sun);
+  font-weight: 500;
+}
+
+.solaris-login-brand {
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--solaris-sun-dark);
+}
+
+.btn-primary {
+  --bs-btn-bg: #c9821a;
+  --bs-btn-border-color: #c9821a;
+  --bs-btn-hover-bg: #a86a12;
+  --bs-btn-hover-border-color: #a86a12;
+  --bs-btn-active-bg: #8f590f;
+  --bs-btn-active-border-color: #8f590f;
+  --bs-btn-disabled-bg: #c9821a;
+  --bs-btn-disabled-border-color: #c9821a;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #a86a12;
+  --bs-btn-border-color: #c9821a;
+  --bs-btn-hover-bg: #c9821a;
+  --bs-btn-hover-border-color: #c9821a;
+  --bs-btn-active-bg: #a86a12;
+  --bs-btn-active-border-color: #a86a12;
+}
+
+.card {
+  border-color: rgba(31, 36, 48, 0.1);
+}
+
+/* Tables: readable numbers, soft header */
+.table > thead th {
+  background: #fbfaf6;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table .text-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Low-stock / problem highlight shared by tables (use together with Bootstrap table-danger) */
+.row-low-stock td {
+  font-weight: 500;
+}
+
+.page-title-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-title-bar h1 {
+  margin: 0;
+}
+
+.solaris-footer {
+  border-top: 1px solid rgba(31, 36, 48, 0.08);
+}
+
+@media print {
+  .solaris-navbar,
+  .solaris-footer,
+  .no-print {
+    display: none !important;
+  }
+  .solaris-body {
+    background: #fff;
+  }
+}

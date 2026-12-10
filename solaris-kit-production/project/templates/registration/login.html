@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+    <div class="text-center mb-4">
+      <div class="solaris-login-brand">Solaris</div>
+      <div class="text-muted">Система управления производством витаминов</div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h5 mb-3">Вход в систему</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2">
+            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+          </div>
+          {% endif %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.username.id_for_label }}">Логин</label>
+            <input type="text" name="username" id="{{ form.username.id_for_label }}"
+                   class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                   value="{{ form.username.value|default:'' }}" autocomplete="username" autofocus required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.password.id_for_label }}">Пароль</label>
+            <input type="password" name="password" id="{{ form.password.id_for_label }}"
+                   class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                   autocomplete="current-password" required>
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button type="submit" class="btn btn-primary w-100">Войти</button>
+        </form>
+      </div>
+    </div>
+    {# The public showcase belongs to the sales app; the link appears as soon as that route exists. #}
+    {% url 'sales:showcase' as showcase_url %}
+    {% if showcase_url %}
+    <div class="text-center mt-3">
+      <a href="{{ showcase_url }}">Посмотреть хиты продаж Solaris</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

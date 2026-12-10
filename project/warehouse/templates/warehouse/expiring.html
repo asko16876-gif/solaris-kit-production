@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load solaris_tags %}
+
+{% block title %}Истекает срок годности{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1 class="h3">Истекает срок годности</h1>
+  <span class="text-muted">Поступления, срок годности которых заканчивается в ближайшие {{ warning_days }} дней</span>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr>
+        <th>Сырьё</th><th>Поставщик</th><th class="text-num">Количество</th>
+        <th>Поступило</th><th>Годен до</th><th>Осталось</th>
+      </tr></thead>
+      <tbody>
+        {% for receipt in receipts %}
+        <tr class="{% if receipt.days_until_expiry <= 7 %}table-danger{% else %}table-warning{% endif %}">
+          <td><a href="{{ receipt.material.get_absolute_url }}">{{ receipt.material.name }}</a></td>
+          <td>{{ receipt.supplier.name }}</td>
+          <td class="text-num">{{ receipt.quantity|qty }} {{ receipt.material.get_unit_display }}</td>
+          <td><a href="{{ receipt.get_absolute_url }}">{{ receipt.received_at|date:"d.m.Y" }}</a></td>
+          <td>{{ receipt.expiry_date|date:"d.m.Y" }}</td>
+          <td>
+            {% if receipt.days_until_expiry == 0 %}<strong>сегодня</strong>
+            {% else %}{{ receipt.days_until_expiry }} дн.{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-success py-4">В ближайшие {{ warning_days }} дней срок годности не истекает.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="text-muted small mt-2">Учёт ведётся по поступлениям: остаток по каждой поставке отдельно не отслеживается.</p>
+
+{% include "includes/pagination.html" %}
+{% endblock %}

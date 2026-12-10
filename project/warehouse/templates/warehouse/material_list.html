@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load solaris_tags %}
+
+{% block title %}Сырьё{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1 class="h3">Сырьё на складе</h1>
+  {% if can_manage_warehouse %}
+  <a class="btn btn-primary" href="{% url 'warehouse:material_create' %}">Добавить сырьё</a>
+  {% endif %}
+</div>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-5">
+      <label class="form-label small mb-1" for="q">Поиск по названию</label>
+      <input type="text" id="q" name="q" value="{{ search }}" class="form-control" placeholder="Например, магний">
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label small mb-1" for="supplier">Поставщик</label>
+      <select id="supplier" name="supplier" class="form-select">
+        <option value="">Все поставщики</option>
+        {% for supplier in suppliers %}
+        <option value="{{ supplier.pk }}" {% if selected_supplier == supplier.pk|stringformat:"s" %}selected{% endif %}>{{ supplier.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Найти</button>
+      <a class="btn btn-outline-secondary" href="{% url 'warehouse:material_list' %}">Сбросить</a>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Название</th>
+          <th>Поставщик</th>
+          <th class="text-num">Остаток</th>
+          <th class="text-num">Минимум</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for material in materials %}
+        <tr class="{% if material.is_low_stock %}table-danger row-low-stock{% endif %}">
+          <td><a href="{{ material.get_absolute_url }}">{{ material.name }}</a></td>
+          <td>{{ material.supplier.name }}</td>
+          <td class="text-num">
+            {{ material.quantity_in_stock|qty }} {{ material.get_unit_display }}
+            {% if material.is_low_stock %}<span class="badge text-bg-danger ms-1">Мало</span>{% endif %}
+          </td>
+          <td class="text-num">{{ material.min_quantity|qty }} {{ material.get_unit_display }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary" href="{{ material.get_absolute_url }}">Открыть</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Сырьё не найдено.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "includes/pagination.html" %}
+{% endblock %}

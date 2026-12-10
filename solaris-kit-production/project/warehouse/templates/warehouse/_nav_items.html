@@ -1,0 +1,7 @@
+{# Dropdown items of the "Склад" menu. Owner: warehouse. Included by templates/base.html #}
+<li><a class="dropdown-item" href="{% url 'warehouse:material_list' %}">Сырьё</a></li>
+<li><a class="dropdown-item" href="{% url 'warehouse:supplier_list' %}">Поставщики</a></li>
+<li><a class="dropdown-item" href="{% url 'warehouse:receipt_list' %}">Поступления</a></li>
+<li><hr class="dropdown-divider"></li>
+<li><a class="dropdown-item" href="{% url 'warehouse:low_stock' %}">Заканчивается</a></li>
+<li><a class="dropdown-item" href="{% url 'warehouse:expiring' %}">Истекает срок годности</a></li>

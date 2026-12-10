@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load solaris_tags %}
+
+{% block title %}{{ material.name }}{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1 class="h3">{{ material.name }}</h1>
+  {% if can_manage_warehouse %}
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" href="{% url 'warehouse:receipt_create' %}?material={{ material.pk }}">Добавить поступление</a>
+    <a class="btn btn-outline-primary" href="{% url 'warehouse:material_update' material.pk %}">Редактировать</a>
+    <a class="btn btn-outline-danger" href="{% url 'warehouse:material_delete' material.pk %}">Удалить</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="card shadow-sm h-100 {% if material.is_low_stock %}border-danger{% endif %}">
+      <div class="card-body">
+        <div class="text-muted small">Остаток на складе</div>
+        <div class="fs-3 fw-semibold {% if material.is_low_stock %}text-danger{% endif %}">
+          {{ material.quantity_in_stock|qty }} {{ material.get_unit_display }}
+        </div>
+        {% if material.is_low_stock %}<span class="badge text-bg-danger">Ниже минимума — пора пополнить</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Минимальный остаток</div>
+      <div class="fs-4">{{ material.min_quantity|qty }} {{ material.get_unit_display }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Основной поставщик</div>
+      <div class="fs-5"><a href="{{ material.supplier.get_absolute_url }}">{{ material.supplier.name }}</a></div>
+      {% if not material.supplier.is_active %}<span class="badge text-bg-secondary">Неактивен</span>{% endif %}
+    </div></div>
+  </div>
+</div>
+
+<h2 class="h5">Последние поступления</h2>
+<div class="card shadow-sm mb-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr>
+        <th>Дата</th><th>Поставщик</th><th class="text-num">Количество</th>
+        <th class="text-num">Цена, USD</th><th class="text-num">Курс</th><th>Срок годности</th>
+      </tr></thead>
+      <tbody>
+        {% for receipt in receipts %}
+        <tr>
+          <td><a href="{{ receipt.get_absolute_url }}">{{ receipt.received_at|date:"d.m.Y" }}</a></td>
+          <td>{{ receipt.supplier.name }}</td>
+          <td class="text-num">{{ receipt.quantity|qty }} {{ material.get_unit_display }}</td>
+          <td class="text-num">{{ receipt.price_per_unit|usd:4 }}</td>
+          <td class="text-num">{{ receipt.exchange_rate|qty }}</td>
+          <td>{{ receipt.expiry_date|date:"d.m.Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Поступлений ещё не было.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2 class="h5">Последние списания в производство</h2>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Операция</th><th>Дата</th><th class="text-num">Списано</th></tr></thead>
+      <tbody>
+        {% for line in consumption_lines %}
+        <tr>
+          <td>{{ line.consumption.reference }}</td>
+          <td>{{ line.consumption.created_at|date:"d.m.Y H:i" }}</td>
+          <td class="text-num">{{ line.quantity|qty }} {{ material.get_unit_display }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-center text-muted py-3">Списаний ещё не было.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="mt-3"><a href="{% url 'warehouse:material_list' %}">← К списку сырья</a></div>
+{% endblock %}
